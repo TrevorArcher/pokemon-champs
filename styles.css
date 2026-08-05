@@ -135,6 +135,30 @@
   }
   .stepper input:focus{ outline: none; }
 
+  .option-row{
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .checkbox-label{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .checkbox-label input{
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent-gold);
+    cursor: pointer;
+  }
+
   .generate-btn{
     display:flex;
     align-items:center;
@@ -272,6 +296,39 @@
     font-weight: 600;
     margin-top: 3px;
     line-height: 1.25;
+  }
+
+  .mega-badge{
+    margin-top: 6px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    font-weight: 700;
+    color: var(--accent-gold);
+    background: rgba(244,185,66,0.14);
+    border: 1px solid rgba(244,185,66,0.24);
+    border-radius: 999px;
+    padding: 4px 10px;
+    text-transform: uppercase;
+  }
+
+  .mega-badge.guaranteed-badge{
+    background: var(--accent-gold);
+    color: #201400;
+    border-color: rgba(32,20,0,0.06);
+  }
+
+  .mega-icon{
+    width: 10px;
+    height: 10px;
+    vertical-align: -1px;
+    margin-left: 6px;
+    display: inline-block;
+    object-fit: contain;
+  }
+
+  .slot.guaranteed .slot-back{
+    box-shadow: 0 8px 30px rgba(244,185,66,0.12);
+    border-color: var(--accent-gold);
   }
 
   .empty-state{

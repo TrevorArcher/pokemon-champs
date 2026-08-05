@@ -18,6 +18,7 @@ const sizeInput = document.getElementById('sizeInput');
 const decBtn = document.getElementById('dec');
 const incBtn = document.getElementById('inc');
 const generateBtn = document.getElementById('generateBtn');
+const guaranteeMegaCheckbox = document.getElementById('guaranteeMegaCheckbox');
 const teamGrid = document.getElementById('teamGrid');
 const emptyState = document.getElementById('emptyState');
 
@@ -50,6 +51,34 @@ function shuffledSample(arr, n){
   return pool.slice(0, n);
 }
 
+function pickTeam(n, guaranteeMega){
+  // returns { team: string[], guaranteedIndex: number }
+  if(!guaranteeMega){
+    return { team: shuffledSample(POKEMON, n), guaranteedIndex: -1 };
+  }
+
+  const megaPool = POKEMON.filter(name => MEGA_CAPABLE[name]);
+  if(n <= 1){
+    return { team: [megaPool[Math.floor(Math.random() * megaPool.length)]], guaranteedIndex: 0 };
+  }
+
+  const team = shuffledSample(POKEMON, n - 1);
+  const hasMega = team.some(name => MEGA_CAPABLE[name]);
+  if(hasMega){
+    const remaining = POKEMON.filter(name => !team.includes(name));
+    return { team: [...team, remaining[Math.floor(Math.random() * remaining.length)]], guaranteedIndex: -1 };
+  }
+
+  const remainingMega = megaPool.filter(name => !team.includes(name));
+  if(remainingMega.length === 0){
+    const remaining = POKEMON.filter(name => !team.includes(name));
+    return { team: [...team, remaining[Math.floor(Math.random() * remaining.length)]], guaranteedIndex: -1 };
+  }
+
+  // last slot is guaranteed mega
+  return { team: [...team, remainingMega[Math.floor(Math.random() * remainingMega.length)]], guaranteedIndex: team.length };
+}
+
 function splitName(full){
   const match = full.match(/^(.*?)(?:\s\((.*)\))?$/);
   return { base: match[1], form: match[2] || null };
@@ -65,13 +94,29 @@ function pokeballSVG(){
   </svg>`;
 }
 
-function buildGrid(team){
+function megastoneSVG(){
+  return `<svg class="mega-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <path d="M12 2l3 4 5 1-3 4 3 5-5 1-3 4-3-4-5-1 3-5-3-4 5-1z" fill="#f4b942" stroke="#201400" stroke-width="0.5"/>
+  </svg>`;
+}
+
+// Return a URL for the megastone icon. Use a single local image for all megas.
+// Returns null if the species has no mapping so callers can use the generic SVG.
+function stoneArtUrl(baseName){
+  const key = (window.MEGASTONE_MAP && MEGASTONE_MAP[baseName]) || null;
+  if(!key) return null;
+  // Use the bundled local image for all mega icons.
+  return './mega-evo.png';
+}
+
+function buildGrid(team, guaranteedIndex = -1){
   teamGrid.innerHTML = '';
   team.forEach((name, idx) => {
     const { base, form } = splitName(name);
     const artSrc = artworkUrl(name);
     const slot = document.createElement('div');
     slot.className = 'slot';
+    if(idx === guaranteedIndex) slot.classList.add('guaranteed');
     slot.innerHTML = `
       <div class="slot-inner">
         <div class="slot-face slot-front">
@@ -82,6 +127,11 @@ function buildGrid(team){
           <div class="art-holder"></div>
           <div class="mon-name">${base}</div>
           ${form ? `<div class="mon-form">${form}</div>` : ''}
+          ${MEGA_CAPABLE[base] ? (() => {
+            // Always show the bundled mega evolution icon for any mega-capable species.
+            const icon = `<img class="mega-icon" src="mega-evo.png" alt="${base} megastone">`;
+            return `<div class="mega-badge${idx===guaranteedIndex ? ' guaranteed-badge' : ''}">${idx===guaranteedIndex ? 'Guaranteed Mega' : 'Mega capable'} ${icon}</div>`;
+          })() : ''}
         </div>
       </div>
     `;
@@ -99,6 +149,17 @@ function buildGrid(team){
       artHolder.innerHTML = pokeballSVG().replace('pokeball"', 'pokeball mon-art-fallback"');
     }
     teamGrid.appendChild(slot);
+    // If a per-pokemon megastone image was inserted, make it gracefully fall back to the generic SVG on error.
+    const img = slot.querySelector('.mega-icon');
+    if(img){
+      img.onerror = () => {
+        const parent = img.parentNode;
+        if(!parent) return;
+        // remove the broken image and insert the generic SVG
+        parent.removeChild(img);
+        parent.insertAdjacentHTML('beforeend', megastoneSVG());
+      };
+    }
   });
 }
 
@@ -119,8 +180,9 @@ function revealSequence(){
 generateBtn.addEventListener('click', () => {
   emptyState.style.display = 'none';
   const n = clampSize(teamSize);
-  const team = shuffledSample(POKEMON, n);
-  buildGrid(team);
+  const guaranteeMega = guaranteeMegaCheckbox.checked;
+  const res = pickTeam(n, guaranteeMega);
+  buildGrid(res.team, res.guaranteedIndex);
   revealSequence();
 });
 
