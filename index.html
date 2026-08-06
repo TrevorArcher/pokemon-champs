@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roster Ranch — Random Team Builder</title>
+<title>Pokémon Champions Draft Tool</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="wrap">
-  <p class="eyebrow">Random Team Builder</p>
-  <h1>ROSTER RANCH</h1>
-  <p class="subtitle">Pull a random battle team from your <b>Pokémon Champions</b> roster. No repeats, ever — every slot is a different Pokémon.</p>
+  <p class="eyebrow">Pokémon Champions</p>
+  <h1>DRAFT TEAM BUILDER</h1>
+  <p class="subtitle">Generate a random team from the current <b>Pokémon Champions</b> regulation list.</p>
 
   <div class="deck">
     <div class="size-control">
@@ -20,6 +20,16 @@
         <input id="sizeInput" type="text" inputmode="numeric" value="6" aria-label="Team size, 1 to 10" readonly>
         <button id="inc" aria-label="Increase team size">+</button>
       </div>
+    </div>
+    <div class="option-row">
+      <label class="checkbox-label" for="guaranteeMegaCheckbox">
+        <input id="guaranteeMegaCheckbox" type="checkbox">
+        Guarantee Mega
+      </label>
+      <span class="tooltip" aria-label="More information">
+          <span>&#x3f;</span>
+          <span class="tooltiptext">Guarantees at least 1 mega evolution for your team</span>
+      </span>
     </div>
     <button class="generate-btn" id="generateBtn">
       <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
