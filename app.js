@@ -130,7 +130,7 @@ function buildGrid(team, guaranteedIndex = -1){
           ${MEGA_CAPABLE[base] ? (() => {
             // Always show the bundled mega evolution icon for any mega-capable species.
             const icon = `<img class="mega-icon" src="mega-evo.png" alt="${base} megastone">`;
-            return `<div class="mega-badge${idx===guaranteedIndex ? ' guaranteed-badge' : ''}">${idx===guaranteedIndex ? 'Guaranteed Mega' : 'Mega capable'} ${icon}</div>`;
+            return `<div class="mega-badge">mega${icon}</div>`;
           })() : ''}
         </div>
       </div>

@@ -1,4 +1,4 @@
-/* Roster Ranch — Random Team Builder styles */
+/*Draft tool styles */
   :root{
     --bg: #12142a;
     --bg-glow: #1a1e42;
@@ -158,7 +158,32 @@
     accent-color: var(--accent-gold);
     cursor: pointer;
   }
+  /* Tooltip container */
+  .tooltip {
+    position: relative;
+    display: inline-block;
+    border-bottom: 1px dotted #000000; /* Add dots under the hoverable text */
+    cursor: pointer;
+  }
 
+  /* Tooltip text */
+  .tooltiptext {
+    visibility: hidden; /* Hidden by default */
+    width: 130px;
+    background-color: #000000;
+    color: #dddddd;
+    text-align: center;
+    font-size: 13px;
+    padding: 5px 5px;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 1; /* Ensure tooltip is displayed above content */
+  }
+
+  /* Show the tooltip text on hover */
+  .tooltip:hover .tooltiptext {
+    visibility: visible;
+  }
   .generate-btn{
     display:flex;
     align-items:center;
@@ -309,12 +334,6 @@
     border-radius: 999px;
     padding: 4px 10px;
     text-transform: uppercase;
-  }
-
-  .mega-badge.guaranteed-badge{
-    background: var(--accent-gold);
-    color: #201400;
-    border-color: rgba(32,20,0,0.06);
   }
 
   .mega-icon{
