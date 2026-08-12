@@ -177,7 +177,40 @@ function revealSequence(){
   });
 }
 
+const tooltipTrigger = document.getElementById('guaranteeMegaTooltipTrigger');
+const tooltipText = document.getElementById('guaranteeMegaTooltip');
+
+function closeTooltip(){
+  if(!tooltipTrigger) return;
+  tooltipTrigger.classList.remove('tooltip-open');
+  tooltipTrigger.setAttribute('aria-expanded', 'false');
+}
+
+function toggleTooltip(event){
+  if(!tooltipTrigger) return;
+  event.stopPropagation();
+  const isOpen = tooltipTrigger.classList.toggle('tooltip-open');
+  tooltipTrigger.setAttribute('aria-expanded', String(isOpen));
+}
+
+if(tooltipTrigger){
+  tooltipTrigger.addEventListener('click', toggleTooltip);
+}
+
+document.addEventListener('click', (event) => {
+  if(!tooltipTrigger) return;
+  if(event.target instanceof Node && tooltipTrigger.contains(event.target)) return;
+  closeTooltip();
+});
+
+document.addEventListener('keydown', (event) => {
+  if(event.key === 'Escape' || event.key === 'Esc'){
+    closeTooltip();
+  }
+});
+
 generateBtn.addEventListener('click', () => {
+  closeTooltip();
   emptyState.style.display = 'none';
   const n = clampSize(teamSize);
   const guaranteeMega = guaranteeMegaCheckbox.checked;
