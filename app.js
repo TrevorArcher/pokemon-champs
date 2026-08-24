@@ -19,8 +19,12 @@ const decBtn = document.getElementById('dec');
 const incBtn = document.getElementById('inc');
 const generateBtn = document.getElementById('generateBtn');
 const guaranteeMegaCheckbox = document.getElementById('guaranteeMegaCheckbox');
+const gymLeaderCheckbox = document.getElementById('gymLeaderChallenge');
 const teamGrid = document.getElementById('teamGrid');
 const emptyState = document.getElementById('emptyState');
+const gymLeaderTypeIndicator = document.getElementById('gymLeaderTypeIndicator');
+const selectedGymLeaderType = document.getElementById('selectedGymLeaderType');
+const selectedGymLeaderTypeIcon = document.getElementById('selectedGymLeaderTypeIcon');
 
 function clampSize(n){
   return Math.min(MAX_SIZE, Math.max(MIN_SIZE, n));
@@ -51,8 +55,109 @@ function shuffledSample(arr, n){
   return pool.slice(0, n);
 }
 
-function pickTeam(n, guaranteeMega){
-  // returns { team: string[], guaranteedIndex: number }
+function getTypeOptionsForName(name){
+  const baseTypes = POKEMON_TYPES[name] || [];
+  const megaTypes = MEGA_POKEMON_TYPES[name];
+
+  if(!megaTypes){
+    return [baseTypes];
+  }
+
+  if(Array.isArray(megaTypes)){
+    return [megaTypes];
+  }
+
+  return Object.values(megaTypes);
+}
+
+function hasRequestedType(name, targetType){
+  return getTypeOptionsForName(name).some(types => Array.isArray(types) && types.includes(targetType));
+}
+
+function typeIconUrl(typeName){
+  const normalized = String(typeName || '').trim();
+  if(!normalized) return '';
+
+  const candidates = [
+    `https://play.pokemonshowdown.com/sprites/types/${normalized}.png`,
+    `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/${normalized.toLowerCase()}.png`
+  ];
+
+  return candidates[0];
+}
+
+function updateGymLeaderIndicator(typeName){
+  if(!gymLeaderTypeIndicator || !selectedGymLeaderType || !selectedGymLeaderTypeIcon){
+    return;
+  }
+
+  if(!typeName){
+    gymLeaderTypeIndicator.classList.add('hidden');
+    selectedGymLeaderType.textContent = '—';
+    selectedGymLeaderTypeIcon.src = '';
+    selectedGymLeaderTypeIcon.alt = '';
+    return;
+  }
+
+  gymLeaderTypeIndicator.classList.remove('hidden');
+  selectedGymLeaderType.textContent = typeName;
+  selectedGymLeaderTypeIcon.src = typeIconUrl(typeName);
+  selectedGymLeaderTypeIcon.alt = `${typeName} type`;
+  selectedGymLeaderTypeIcon.onerror = () => {
+    selectedGymLeaderTypeIcon.style.display = 'none';
+  };
+}
+
+function pickGymLeaderType(){
+  const allTypes = Array.from(new Set(
+    Object.keys(POKEMON_TYPES).flatMap(name => POKEMON_TYPES[name])
+      .concat(
+        Object.keys(MEGA_POKEMON_TYPES).flatMap(name => {
+          const opts = getTypeOptionsForName(name);
+          return opts.flat();
+        })
+      )
+  ));
+
+  return allTypes[Math.floor(Math.random() * allTypes.length)];
+}
+
+function pickTeam(n, guaranteeMega, gymLeaderChallenge, fixedType){
+  // returns { team: string[], guaranteedIndex: number, commonType?: string }
+  if(gymLeaderChallenge){
+    const targetType = fixedType || pickGymLeaderType();
+    const commonPool = POKEMON.filter(name => hasRequestedType(name, targetType));
+
+    if(commonPool.length === 0){
+      return { team: shuffledSample(POKEMON, n), guaranteedIndex: -1, commonType: targetType };
+    }
+
+    const sampleSize = Math.min(n, commonPool.length);
+    const teamPool = shuffledSample(commonPool, sampleSize);
+
+    if(!guaranteeMega){
+      return { team: teamPool, guaranteedIndex: -1, commonType: targetType };
+    }
+
+    const megaMatches = teamPool.filter(name => MEGA_CAPABLE[name] && hasRequestedType(name, targetType));
+    if(megaMatches.length > 0){
+      const guaranteed = megaMatches[Math.floor(Math.random() * megaMatches.length)];
+      const remaining = teamPool.filter(name => name !== guaranteed);
+      const finalTeam = [guaranteed, ...shuffledSample(remaining, Math.max(0, sampleSize - 1))];
+      return { team: finalTeam.slice(0, n), guaranteedIndex: 0, commonType: targetType };
+    }
+
+    const megaPool = commonPool.filter(name => MEGA_CAPABLE[name]);
+    if(megaPool.length > 0){
+      const guaranteed = megaPool[Math.floor(Math.random() * megaPool.length)];
+      const remaining = commonPool.filter(name => name !== guaranteed);
+      const finalTeam = [guaranteed, ...shuffledSample(remaining, Math.max(0, sampleSize - 1))];
+      return { team: finalTeam.slice(0, n), guaranteedIndex: 0, commonType: targetType };
+    }
+
+    return { team: teamPool, guaranteedIndex: -1, commonType: targetType };
+  }
+
   if(!guaranteeMega){
     return { team: shuffledSample(POKEMON, n), guaranteedIndex: -1 };
   }
@@ -179,11 +284,19 @@ function revealSequence(){
 
 const tooltipTrigger = document.getElementById('guaranteeMegaTooltipTrigger');
 const tooltipText = document.getElementById('guaranteeMegaTooltip');
+const gymLeaderTooltipTrigger = document.getElementById('gymLeaderChallengeTooltipTrigger');
+const gymLeaderTooltipText = document.getElementById('gymLeaderChallengeTooltip');
 
 function closeTooltip(){
   if(!tooltipTrigger) return;
   tooltipTrigger.classList.remove('tooltip-open');
   tooltipTrigger.setAttribute('aria-expanded', 'false');
+}
+
+function closeGymLeaderTooltip(){
+  if(!gymLeaderTooltipTrigger) return;
+  gymLeaderTooltipTrigger.classList.remove('tooltip-open');
+  gymLeaderTooltipTrigger.setAttribute('aria-expanded', 'false');
 }
 
 function toggleTooltip(event){
@@ -193,28 +306,56 @@ function toggleTooltip(event){
   tooltipTrigger.setAttribute('aria-expanded', String(isOpen));
 }
 
+function toggleGymLeaderTooltip(event){
+  if(!gymLeaderTooltipTrigger) return;
+  event.stopPropagation();
+  const isOpen = gymLeaderTooltipTrigger.classList.toggle('tooltip-open');
+  gymLeaderTooltipTrigger.setAttribute('aria-expanded', String(isOpen));
+}
+
 if(tooltipTrigger){
   tooltipTrigger.addEventListener('click', toggleTooltip);
 }
 
+if(gymLeaderTooltipTrigger){
+  gymLeaderTooltipTrigger.addEventListener('click', toggleGymLeaderTooltip);
+}
+
 document.addEventListener('click', (event) => {
-  if(!tooltipTrigger) return;
-  if(event.target instanceof Node && tooltipTrigger.contains(event.target)) return;
-  closeTooltip();
+  if(tooltipTrigger && !(event.target instanceof Node && tooltipTrigger.contains(event.target))){
+    closeTooltip();
+  }
+  if(gymLeaderTooltipTrigger && !(event.target instanceof Node && gymLeaderTooltipTrigger.contains(event.target))){
+    closeGymLeaderTooltip();
+  }
 });
 
 document.addEventListener('keydown', (event) => {
   if(event.key === 'Escape' || event.key === 'Esc'){
     closeTooltip();
+    closeGymLeaderTooltip();
   }
 });
 
 generateBtn.addEventListener('click', () => {
   closeTooltip();
+  closeGymLeaderTooltip();
   emptyState.style.display = 'none';
   const n = clampSize(teamSize);
   const guaranteeMega = guaranteeMegaCheckbox.checked;
-  const res = pickTeam(n, guaranteeMega);
+  const gymLeaderChallenge = gymLeaderCheckbox && gymLeaderCheckbox.checked;
+
+  if(gymLeaderChallenge){
+    const selectedType = pickGymLeaderType();
+    updateGymLeaderIndicator(selectedType);
+    const res = pickTeam(n, guaranteeMega, gymLeaderChallenge, selectedType);
+    buildGrid(res.team, res.guaranteedIndex);
+    revealSequence();
+    return;
+  }
+
+  updateGymLeaderIndicator(null);
+  const res = pickTeam(n, guaranteeMega, false);
   buildGrid(res.team, res.guaranteedIndex);
   revealSequence();
 });
