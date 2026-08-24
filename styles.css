@@ -148,6 +148,51 @@
     gap: 12px;
   }
 
+  .gym-leader-indicator{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(244,185,66,0.08);
+    border: 1px solid rgba(244,185,66,0.2);
+    color: var(--text-primary);
+  }
+
+  .gym-leader-indicator.hidden{
+    display: none;
+  }
+
+  .gym-leader-label{
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .gym-leader-type-pill{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(18, 20, 42, 0.75);
+    border: 1px solid rgba(244,185,66,0.25);
+    font-weight: 700;
+  }
+
+  .gym-leader-type-pill img{
+    width: 18px;
+    height: 18px;
+    display: block;
+    object-fit: contain;
+    filter: drop-shadow(0 0 4px rgba(244,185,66,0.3));
+  }
+
   .checkbox-label{
     display: inline-flex;
     align-items: center;
